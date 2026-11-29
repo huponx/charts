@@ -164,6 +164,14 @@ secret:
   # -- Secret] data, value should be plaintext
   data: {}
 
+metrics:
+  # -- Expose Prometheus metrics: adds the `prometheus.io/scrape|port|path` pod annotations (Grafana Alloy scrapes every annotated pod) and a container port named `metrics`. The Service does not expose it. The app serves /metrics on METRICS_ADDR (gocommon/metrics).
+  enabled: false
+  # -- Port of METRICS_ADDR (the gocommon default is :9100)
+  port: 9100
+  # -- Path the metrics are served on
+  path: /metrics
+
 service:
   # -- Enable or disable [Service]
   enabled: true

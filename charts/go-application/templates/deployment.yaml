@@ -1,3 +1,9 @@
+{{- $podAnnotations := deepCopy (default dict .Values.deployment.podAnnotations) }}
+{{- if .Values.metrics.enabled }}
+{{- $_ := set $podAnnotations "prometheus.io/scrape" "true" }}
+{{- $_ := set $podAnnotations "prometheus.io/port" (toString .Values.metrics.port) }}
+{{- $_ := set $podAnnotations "prometheus.io/path" .Values.metrics.path }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -22,7 +28,7 @@ spec:
       {{- include "common.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- include "common.annotations.merge" (list . .Values.deployment.podAnnotations) | indent 6 }}
+      {{- include "common.annotations.merge" (list . $podAnnotations) | indent 6 }}
       labels:
         {{- include "common.selectorLabels" . | nindent 8 }}
         {{- with .Values.deployment.podLabels }}
@@ -98,11 +104,17 @@ spec:
           readinessProbe:
             {{- toYaml .Values.deployment.container.readinessProbe | nindent 12 }}
           {{- end }}
-          {{- if or .Values.deployment.container.port .Values.deployment.container.extraPorts }}
+          {{- if or .Values.deployment.container.port .Values.deployment.container.extraPorts .Values.metrics.enabled }}
           ports:
+            {{- if .Values.deployment.container.port }}
             - containerPort: {{ int .Values.deployment.container.port }}
+            {{- end }}
             {{- with .Values.deployment.container.extraPorts }}
             {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- if .Values.metrics.enabled }}
+            - name: metrics
+              containerPort: {{ int .Values.metrics.port }}
             {{- end }}
           {{- end }}
           resources:
