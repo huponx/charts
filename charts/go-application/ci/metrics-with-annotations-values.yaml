@@ -1,0 +1,9 @@
+deployment:
+  podAnnotations:
+    example.com/keep: "yes"
+  container:
+    image:
+      repository: huponx/example
+      tag: 1.0.0
+metrics:
+  enabled: true
