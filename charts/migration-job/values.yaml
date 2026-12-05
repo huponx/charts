@@ -6,6 +6,9 @@ global:
   # -- Additional annotations that add to all resources
   commonAnnotations: {}
 
+# -- Rerun of a hook Job. When the Job has an `argocd.argoproj.io/hook` annotation, a ConfigMap named `<name>-rev-<hash of env, secrets, command, args>` is rendered, so a change of those values makes the Application OutOfSync and ArgoCD runs the hook again (hooks are not compared with git).
+revision:
+  enabled: true
 # -- (map) Additional annotations for [Job]
 annotations: {}
 # -- Override Release Name, this is useful when you include this chart multiple times
