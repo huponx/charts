@@ -1,0 +1,15 @@
+job:
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+  container:
+    image:
+      repository: huponx/app
+      tag: v0.1.0
+    env:
+      - name: SETUP_CONFIG
+        value: '{"a":1}'
+secrets:
+  - name: PASSWORD
+    secretName: app-secret
+    key: password

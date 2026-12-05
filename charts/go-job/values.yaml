@@ -13,6 +13,10 @@ nameOverride: ""
 config:
   data: {}
 
+# -- Rerun of a hook Job. When the Job has an `argocd.argoproj.io/hook` annotation, a ConfigMap named `<name>-rev-<hash of env, secrets, command, args>` is rendered, so a change of those values makes the Application OutOfSync and ArgoCD runs the hook again (hooks are not compared with git).
+revision:
+  enabled: true
+
 # -- Configure CronJob
 cronjob:
   # -- Convert [Job] to [CronJob]

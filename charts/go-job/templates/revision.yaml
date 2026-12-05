@@ -1,0 +1,21 @@
+{{- $hook := index (default dict .Values.job.annotations) "argocd.argoproj.io/hook" }}
+{{- if and .Values.revision.enabled $hook (not .Values.cronjob.enabled) }}
+{{- /*
+  The Job is an ArgoCD hook, and ArgoCD does not compare hooks with git: changing only its env, secrets, command or
+  args would leave the Application Synced and the Job would not run again. This ConfigMap is a normal resource whose
+  NAME carries a hash of those values. When they change, the name changes, the Application becomes OutOfSync, the
+  automated sync runs and the hook runs the Job again. Nothing reads the ConfigMap and the old one is pruned.
+  The image tag is not part of the hash: a new release already syncs.
+*/ -}}
+{{- $inputs := dict "env" .Values.job.container.env "secrets" .Values.secrets "command" .Values.job.container.command "args" .Values.job.container.args "envFrom" .Values.job.container.envFrom "volumes" .Values.job.volumes }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  {{- include "common.annotations.merge" (list $ dict) | indent 2 }}
+  labels:
+    {{- include "common.labels" (dict "context" $) | nindent 4 }}
+    app.kubernetes.io/component: revision
+  name: {{ include "common.name" . }}-rev-{{ $inputs | toJson | sha256sum | trunc 10 }}
+data:
+  note: "The name changes with the env, secrets, command and args of the hook Job, so ArgoCD runs it again."
+{{- end }}

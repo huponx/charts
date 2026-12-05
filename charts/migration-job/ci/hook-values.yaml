@@ -1,0 +1,10 @@
+annotations:
+  argocd.argoproj.io/hook: Sync
+  argocd.argoproj.io/hook-delete-policy: HookSucceeded
+container:
+  image:
+    repository: huponx/db-migration
+    tag: v0.1.0
+  env:
+    - name: FLYWAY_URL
+      value: jdbc:postgresql://db/app

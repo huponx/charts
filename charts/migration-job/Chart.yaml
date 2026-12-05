@@ -2,7 +2,7 @@ apiVersion: v2
 name: migration-job
 description: Kubernetes Job that runs Flyway database migrations against a PostgreSQL instance.
 type: application
-version: 1.1.0
+version: 1.2.0
 
 keywords:
   - flyway
